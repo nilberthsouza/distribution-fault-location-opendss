@@ -40,6 +40,19 @@ reconstruir o contexto a partir do zero.
 
 (Atualizar esta seção ao final de cada sessão de trabalho relevante.)
 
+**2026-11-22** — Corrigido `tcc2026/nucleo/mapa_geografico.py`: a barra de
+origem do alimentador reduzido (nome de identificador de *segmento* da
+BDGD, "SEGM#...") nunca tinha coordenada em `buscoords.csv` (que só cobre
+pontos, "NODE#..."), então o marcador azul da barra de origem no mapa
+geográfico nunca era desenhado -- não era um problema de cor, era uma
+coordenada ausente. Adicionado fallback por BFS até a barra conectada
+mais próxima com coordenada conhecida, mais legenda na figura. Mapa de
+`01_visao_geral` regenerado; a cópia em
+`TCC2026/Texto_TCC2/Figuras/s1_mapa_alimentador.png` (outro repositório,
+o do texto do TCC) também foi atualizada manualmente a partir desse
+resultado. Motivado por um item do catálogo de feedback do professor
+(`feedback_professor_rev1.md`, no repositório do texto).
+
 **2026-11-15** — Criação desta documentação (`AGENTS.md`, `software.md`,
 `plano_implementacao.md`, `escopo.md`, `CLAUDE.md`), reconstruindo
 retroativamente todo o histórico de implementação do pipeline principal
