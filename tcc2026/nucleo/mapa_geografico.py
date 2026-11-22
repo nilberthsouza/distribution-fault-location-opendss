@@ -4,12 +4,53 @@ o circuito (linhas + barras) sobre o plano longitude/latitude, com opcao de
 destacar um subconjunto de barras (ex.: um trecho extraido).
 """
 import csv
+from collections import deque
 from pathlib import Path
 
 import matplotlib.pyplot as plt
 
 from tcc2026.configuracao import PASTA_ALIMENTADOR_REDUZIDO
 from tcc2026.nucleo import graficos
+
+
+def _coordenada_com_fallback(barra: str | None, coordenadas: dict, grafo) -> tuple[float, float] | None:
+    """
+    Devolve a coordenada de uma barra, com busca em largura (BFS) pelo grafo
+    ate a barra conectada mais proxima que tenha coordenada, caso a propria
+    barra nao tenha uma.
+
+    Motivo: algumas barras (ex.: a barra de origem, cujo nome vem de um
+    identificador de segmento "SEGM#..." da BDGD, nao de um ponto "NODE#...")
+    nao tem coordenada propria em buscoords.csv, que so atribui coordenadas a
+    pontos (postes/nos), nao a segmentos (trechos de linha). Sem esse
+    fallback, o marcador correspondente simplesmente nao e desenhado, sem
+    aviso.
+
+    Entradas:
+        barra: nome da barra (ja em maiusculas, sem sufixo de fase), ou None.
+        coordenadas: dicionario {barra: (longitude, latitude)}.
+        grafo: grafo eletrico do alimentador, para a busca por vizinhanca.
+    Saida:
+        tupla (longitude, latitude) da barra ou da mais proxima conectada
+        com coordenada conhecida; None se nenhuma for encontrada.
+    """
+    if not barra:
+        return None
+    if barra in coordenadas:
+        return coordenadas[barra]
+    if barra not in grafo:
+        return None
+    visitados = {barra}
+    fila = deque([barra])
+    while fila:
+        atual = fila.popleft()
+        for vizinho in grafo.neighbors(atual):
+            if vizinho in coordenadas:
+                return coordenadas[vizinho]
+            if vizinho not in visitados:
+                visitados.add(vizinho)
+                fila.append(vizinho)
+    return None
 
 
 def carregar_coordenadas(pasta_alimentador: Path = PASTA_ALIMENTADOR_REDUZIDO) -> dict:
@@ -70,17 +111,21 @@ def plotar_mapa_geografico(grafo, coordenadas: dict, caminho_arquivo: Path, desc
 
     xs_fundo = [coordenadas[b][0] for b in grafo.nodes() if b in coordenadas and b not in barras_destaque]
     ys_fundo = [coordenadas[b][1] for b in grafo.nodes() if b in coordenadas and b not in barras_destaque]
-    eixo.scatter(xs_fundo, ys_fundo, s=6, color="#a0aec0", zorder=2)
+    eixo.scatter(xs_fundo, ys_fundo, s=6, color="#a0aec0", zorder=2, label="Demais barras")
 
     if barras_destaque:
         xs_dest = [coordenadas[b][0] for b in barras_destaque if b in coordenadas]
         ys_dest = [coordenadas[b][1] for b in barras_destaque if b in coordenadas]
-        eixo.scatter(xs_dest, ys_dest, s=22, color="#c53030", zorder=4)
+        eixo.scatter(xs_dest, ys_dest, s=22, color="#c53030", zorder=4, label="Trecho em destaque")
 
-    if barra_origem and barra_origem in coordenadas:
-        x0, y0 = coordenadas[barra_origem]
-        eixo.scatter([x0], [y0], s=90, color="#2b6cb0", marker="s", zorder=5)
+    coordenada_origem = _coordenada_com_fallback(barra_origem, coordenadas, grafo)
+    if coordenada_origem is not None:
+        x0, y0 = coordenada_origem
+        eixo.scatter([x0], [y0], s=160, color="#2b6cb0", marker="s",
+                     zorder=5, edgecolors="white", linewidths=1.2,
+                     label="Barra de origem")
 
+    eixo.legend(loc="best", fontsize=8, framealpha=0.9)
     eixo.set_xlabel("Longitude")
     eixo.set_ylabel("Latitude")
     eixo.set_aspect("equal", adjustable="datalim")
