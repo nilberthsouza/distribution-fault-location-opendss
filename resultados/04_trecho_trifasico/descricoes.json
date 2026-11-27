@@ -3,16 +3,16 @@
   "curva_potencia_reativa.png": "Curva horária de potência reativa do trecho trifásico extraído (kvar), 24 h.",
   "curva_perdas.png": "Curva horária de perdas ativas do trecho trifásico extraído (kW), 24 h.",
   "curva_tensao_media.png": "Curva horária da tensão média nas barras do trecho trifásico extraído (pu), 24 h.",
-  "reatancia_real_vs_estimado.png": "Distância real x estimada no trecho trifásico, para as 5 variantes do método da reatância.",
-  "reatancia_boxplot.png": "Distribuição do erro (estimado − real) das 5 variantes do método da reatância, lado a lado.",
+  "reatancia_real_vs_estimado.png": "Distância real x estimada no trecho trifásico, para as 6 variantes do método da reatância.",
+  "reatancia_boxplot.png": "Distribuição do erro (estimado − real) das 6 variantes do método da reatância, lado a lado.",
   "trecho_isolado.png": "Topologia esquemática (layout de grafo, não geográfico) do trecho trifásico extraído.",
   "trecho_destacado_no_alimentador.png": "Trecho trifásico (vermelho) destacado na topologia completa do alimentador (layout esquemático).",
   "trecho_destacado_geografico.png": "Mapa geográfico do alimentador JMLT310, com o trecho trifásico extraído destacado em vermelho.",
   "carregamento_mae.png": "MAE do método de Takagi e da reatância compensada e corrigida, em função do fator de carregamento.",
   "carregamento_3f_estimado_vs_real_carregamento.png": "Reatância compensada e corrigida (trecho trifásico) -- distância estimada vs. real, por fator de carregamento (load_scale).",
   "carregamento_3f_erro_vs_real_carregamento.png": "Reatância compensada e corrigida (trecho trifásico) -- erro (estimado − real) vs. distância real, por fator de carregamento (load_scale).",
-  "carregamento_3f_reatancia_estimado_vs_real_carregamento.png": "Reatância compensada e corrigida (trecho trifásico) -- distância estimada vs. real, por fator de carregamento (load_scale).",
-  "carregamento_3f_reatancia_erro_vs_real_carregamento.png": "Reatância compensada e corrigida (trecho trifásico) -- erro (estimado − real) vs. distância real, por fator de carregamento (load_scale).",
-  "carregamento_3f_takagi_estimado_vs_real_carregamento.png": "Takagi compensado (trecho trifásico) -- distância estimada vs. real, por fator de carregamento (load_scale).",
-  "carregamento_3f_takagi_erro_vs_real_carregamento.png": "Takagi compensado (trecho trifásico) -- erro (estimado − real) vs. distância real, por fator de carregamento (load_scale)."
+  "carregamento_3f_reatancia_estimado_vs_real_carregamento.png": "Reatância compensada e corrigida (trecho trifásico) -- distância estimada vs. real, por fator de carregamento.",
+  "carregamento_3f_reatancia_erro_vs_real_carregamento.png": "Reatância compensada e corrigida (trecho trifásico) -- erro (estimado − real) vs. distância real, por fator de carregamento.",
+  "carregamento_3f_takagi_estimado_vs_real_carregamento.png": "Takagi compensado (trecho trifásico) -- distância estimada vs. real, por fator de carregamento.",
+  "carregamento_3f_takagi_erro_vs_real_carregamento.png": "Takagi compensado (trecho trifásico) -- erro (estimado − real) vs. distância real, por fator de carregamento."
 }

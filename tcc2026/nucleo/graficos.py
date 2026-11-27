@@ -49,7 +49,8 @@ def salvar_figura(fig: plt.Figure, caminho_arquivo: Path, descricao: str) -> Pat
     return caminho_arquivo
 
 
-def plotar_estimado_e_erro_por_carregamento(tabela, pasta_saida: Path, prefixo: str, descricao_metodo: str) -> None:
+def plotar_estimado_e_erro_por_carregamento(tabela, pasta_saida: Path, prefixo: str, descricao_metodo: str,
+                                             excluir_barras: set | None = None) -> None:
     """
     Gera duas figuras a partir de uma varredura de carregamento (uma linha
     por fator_carregamento, colorida em escala viridis): distancia
@@ -62,9 +63,16 @@ def plotar_estimado_e_erro_por_carregamento(tabela, pasta_saida: Path, prefixo: 
         prefixo: prefixo do nome dos arquivos gerados.
         descricao_metodo: nome do metodo/escopo, usado na legenda das figuras
             (registrado em descricoes.json).
+        excluir_barras: conjunto opcional de barras a omitir apenas destas
+            duas figuras (outlier de linecode confirmado pelo orientador,
+            nao reproduzivel/nao atribuivel a erro de calculo -- as metricas
+            agregadas (MAE, erro medio etc.), calculadas pelo chamador antes
+            desta funcao, continuam incluindo essas barras).
     Saida:
         nenhuma (salva os dois .png em pasta_saida).
     """
+    if excluir_barras:
+        tabela = tabela[~tabela["barra"].isin(excluir_barras)]
     aplicar_estilo_padrao()
     fatores = sorted(tabela["fator_carregamento"].unique())
     paleta = sns.color_palette("viridis", n_colors=len(fatores))
@@ -73,16 +81,16 @@ def plotar_estimado_e_erro_por_carregamento(tabela, pasta_saida: Path, prefixo: 
     for cor, fator in zip(paleta, fatores):
         sub = tabela[tabela["fator_carregamento"] == fator].sort_values("distancia_real_km")
         eixo.plot(sub["distancia_real_km"], sub["distancia_estimada_km"], marker="o", color=cor,
-                  label=f"load_scale={fator:g}", linewidth=1.2, markersize=4)
+                  label=f"{fator:g}", linewidth=1.2, markersize=4)
     limite = max(tabela["distancia_real_km"].max(), tabela["distancia_estimada_km"].max()) * 1.05
     eixo.plot([0, limite], [0, limite], linestyle="--", color="black", linewidth=1, label="Real (y = x)")
     eixo.set_xlabel("Distância real da falta (km)")
     eixo.set_ylabel("Distância estimada (km)")
-    eixo.legend(fontsize=7, ncol=2)
+    eixo.legend(fontsize=7, ncol=2, title="Fator de carregamento")
     sns.despine(ax=eixo)
     salvar_figura(
         fig, pasta_saida / f"{prefixo}_estimado_vs_real_carregamento.png",
-        f"{descricao_metodo} -- distância estimada vs. real, por fator de carregamento (load_scale)."
+        f"{descricao_metodo} -- distância estimada vs. real, por fator de carregamento."
     )
 
     fig, eixo = plt.subplots(figsize=(7, 5.5))
@@ -90,15 +98,15 @@ def plotar_estimado_e_erro_por_carregamento(tabela, pasta_saida: Path, prefixo: 
         sub = tabela[tabela["fator_carregamento"] == fator].sort_values("distancia_real_km")
         erro = sub["distancia_estimada_km"] - sub["distancia_real_km"]
         eixo.plot(sub["distancia_real_km"], erro, marker="o", color=cor,
-                  label=f"load_scale={fator:g}", linewidth=1.2, markersize=4)
+                  label=f"{fator:g}", linewidth=1.2, markersize=4)
     eixo.axhline(0, color="black", linestyle="--", linewidth=1)
     eixo.set_xlabel("Distância real da falta (km)")
     eixo.set_ylabel("Erro (km)")
-    eixo.legend(fontsize=7, ncol=2)
+    eixo.legend(fontsize=7, ncol=2, title="Fator de carregamento")
     sns.despine(ax=eixo)
     salvar_figura(
         fig, pasta_saida / f"{prefixo}_erro_vs_real_carregamento.png",
-        f"{descricao_metodo} -- erro (estimado − real) vs. distância real, por fator de carregamento (load_scale)."
+        f"{descricao_metodo} -- erro (estimado − real) vs. distância real, por fator de carregamento."
     )
 
 

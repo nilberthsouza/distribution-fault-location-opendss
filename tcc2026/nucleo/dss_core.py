@@ -9,7 +9,7 @@ from pathlib import Path
 import pandas as pd
 import py_dss_interface
 
-from tcc2026.configuracao import NUMERO_DU_PADRAO, PASTA_ALIMENTADOR_REDUZIDO, SUBESTACAO
+from tcc2026.configuracao import HORA_OPERACAO_PADRAO, NUMERO_DU_PADRAO, PASTA_ALIMENTADOR_REDUZIDO, SUBESTACAO
 
 
 def localizar_master(pasta_rede: Path = PASTA_ALIMENTADOR_REDUZIDO,
@@ -65,10 +65,11 @@ def compilar_alimentador(caminho_master: Path | None = None,
 
 def definir_modo_instantaneo(dss: py_dss_interface.DSS) -> None:
     """
-    Ajusta o solver para um unico ponto de operacao (primeiro ponto da curva
-    diaria, hora 0). O modo "snap" puro do OpenDSS nao converge nesta rede
-    (cargas concentradas no secundario do trafo exigem Newton partindo de
-    uma tensao inicial razoavel), por isso usa-se o modo daily com 1 passo.
+    Ajusta o solver para um unico ponto de operacao (hora de pico da curva
+    diaria, ver tcc2026.configuracao.HORA_OPERACAO_PADRAO). O modo "snap"
+    puro do OpenDSS nao converge nesta rede (cargas concentradas no
+    secundario do trafo exigem Newton partindo de uma tensao inicial
+    razoavel), por isso usa-se o modo daily com 1 passo.
 
     Entradas:
         dss: instancia do motor OpenDSS (ja compilada).
@@ -81,7 +82,7 @@ def definir_modo_instantaneo(dss: py_dss_interface.DSS) -> None:
     dss.text("set tolerance=0.0001")
     dss.text("set maxiterations=100")
     dss.text("set number=1")
-    dss.text("set hour=0")
+    dss.text(f"set hour={HORA_OPERACAO_PADRAO}")
 
 
 LOADMULT_MINIMO = 1e-4
@@ -225,10 +226,18 @@ def resumo_potencia_e_perdas(dss: py_dss_interface.DSS) -> dict:
     perdas_w, perdas_var = dss.circuit.losses
     p_ativa_kw = abs(p_fonte_kw)
     perdas_ativa_kw = perdas_w / 1000.0
-    # Ha barras desenergizadas (ilha isolada sem conexao a fonte, ver
-    # LEIA-ME do alimentador) com tensao numericamente ~0; sao excluidas
-    # das estatisticas de tensao por nao representarem o alimentador.
-    tensoes_pu = [v for v in dss.circuit.buses_vmag_pu if v > 0.05]
+    # dss.circuit.buses_vmag_pu e, na verdade, por NO (um valor por fase/
+    # neutro declarado, nao por barra), incluindo nos de fases pouco ou nao
+    # carregadas em barras de BT concentradas com predominancia de cargas
+    # em Delta (o no remanescente, sem corrente de carga propria, fica
+    # numericamente mal-determinado). Investigacao pontual (item do
+    # feedback_professor_rev2.md) confirmou um grupo claramente artificial
+    # de ~140 nos abaixo de 0,5 pu, separado por um gap nitido do restante
+    # da rede (> 0,5 pu em ambos os pontos de operacao testados, hora 0 e
+    # hora de pico); 0,5 pu e adotado como corte por ser o maior valor que
+    # ainda exclui integralmente esse grupo artificial nos pontos testados.
+    LIMIAR_TENSAO_ARTEFATO_PU = 0.5
+    tensoes_pu = [v for v in dss.circuit.buses_vmag_pu if v > LIMIAR_TENSAO_ARTEFATO_PU]
     return {
         "p_ativa_kw": p_ativa_kw,
         "p_reativa_kvar": abs(q_fonte_kvar),

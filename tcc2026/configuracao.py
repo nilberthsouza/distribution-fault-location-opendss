@@ -16,6 +16,13 @@ PASTA_ALIMENTADOR_REDUZIDO = Path(os.environ.get(
 
 NUMERO_DU_PADRAO = 1
 
+# Hora do dia (curva de carga diaria, 0-23) adotada como ponto de operacao
+# padrao em todas as simulacoes deste trabalho. Usar a hora de pico (nao a
+# hora 0, de carga leve) evita que os fatores de sobrecarga aplicados nas
+# varreduras de carregamento partam de uma base artificialmente baixa
+# (identificado via feedback_professor_rev2.md, item do Capitulo 4).
+HORA_OPERACAO_PADRAO = 18
+
 PASTA_RESULTADOS = RAIZ_PROJETO / "resultados"
 
 TENSAO_BASE_KV = 13.8

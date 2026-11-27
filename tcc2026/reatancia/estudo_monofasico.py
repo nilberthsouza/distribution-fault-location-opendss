@@ -12,11 +12,18 @@ import seaborn as sns
 
 from tcc2026.extracao import extrator_trecho as et
 from tcc2026.nucleo import dss_core, falta_injecao as fi, graficos, grafo_alimentador as ga, latex_utils, metricas
-from tcc2026.nucleo import mapa_geografico as mg
 from tcc2026.reatancia import metodo_reatancia as mr
 
 RF_PADRAO_OHM = 0.01
 FATORES_CARREGAMENTO = [0, 1, 2, 4, 6, 8, 10]
+
+# Linecode de bitola muito maior que a predominante no trecho (X1 cerca de
+# 5,5x menor que a taxa de referencia ponderada), identificado pelo
+# orientador como outlier a desconsiderar nas figuras: nao ha como
+# distinguir, a partir dos dados disponiveis, se e um erro de cadastro na
+# BDGD ou um linecode real atipico. Omitido apenas das figuras de dispersao
+# (nao das metricas agregadas, calculadas antes do filtro).
+BARRAS_OUTLIER_LINECODE = {"NODE#445011032"}
 
 
 def extrair_trecho(pasta_saida: Path) -> dict:
@@ -252,7 +259,8 @@ def gerar_metricas_e_graficos_carregamento(tabela_carregamento: pd.DataFrame, pa
         "MAE do método da reatância simples, em função do fator de carregamento (trecho monofásico)."
     )
     graficos.plotar_estimado_e_erro_por_carregamento(
-        tabela_carregamento, pasta_saida, "carregamento_1f", "Reatância simples (trecho monofásico)")
+        tabela_carregamento, pasta_saida, "carregamento_1f", "Reatância simples (trecho monofásico)",
+        excluir_barras=BARRAS_OUTLIER_LINECODE)
     return tabela_metricas
 
 
@@ -298,9 +306,11 @@ def gerar_metricas_e_graficos(resultado_varredura: dict, pasta_saida: Path) -> p
     )
 
     graficos.aplicar_estilo_padrao()
+    tabela_plot = tabela[~tabela["barra"].isin(BARRAS_OUTLIER_LINECODE)].copy()
+    tabela_plot["cenario"] = tabela_plot["cenario"].map({"sem_carga": "Sem cargas", "com_carga": "Com cargas"})
     limite = max(tabela["distancia_real_km"].max(), tabela["distancia_estimada_km"].max()) * 1.08
     fig, eixo = plt.subplots(figsize=(5.5, 5.5))
-    sns.scatterplot(data=tabela, x="distancia_real_km", y="distancia_estimada_km", hue="cenario",
+    sns.scatterplot(data=tabela_plot, x="distancia_real_km", y="distancia_estimada_km", hue="cenario",
                      style="cenario", ax=eixo, s=60)
     eixo.plot([0, limite], [0, limite], linestyle="--", color="gray", linewidth=1)
     eixo.set_xlabel("Distância real (km)")
@@ -362,12 +372,10 @@ def plotar_mapas_trecho(grafo_completo, barras_sub: set, pasta_saida: Path) -> N
         "Trecho monofásico (vermelho) destacado na topologia completa do alimentador (layout esquemático)."
     )
 
-    coordenadas = mg.carregar_coordenadas()
-    mg.plotar_mapa_geografico(
-        grafo_completo, coordenadas, pasta_saida / "trecho_destacado_geografico.png",
-        "Mapa geográfico do alimentador JMLT310, com o trecho monofásico extraído destacado em vermelho.",
-        barras_destaque=barras_sub,
-    )
+    # Mapa geografico combinado (monofasico + trifasico + origem) gerado uma
+    # unica vez em tcc2026.topologia.visao_geral.mapa_geral -- nao repetido
+    # aqui para nao publicar tres figuras quase identicas no capitulo de
+    # resultados.
 
 
 def executar_estudo_monofasico(pasta_saida: Path) -> dict:

@@ -1,5 +1,5 @@
 Clear
-New Circuit.MINI_3F basekv=13.800000 bus1="NODE#445011037.1.2.3" phases=3 pu=0.988592 angle=-0.3673 frequency=60 r1=0.0 x1=0.0001
+New Circuit.MINI_3F basekv=13.800000 bus1="NODE#445011037.1.2.3" phases=3 pu=0.986612 angle=-0.4190 frequency=60 r1=0.0 x1=0.0001
 Redirect "linecodes_extraido.dss"
 Redirect "geometria_cemig.dss"
 Redirect "transformadores_extraido.dss"
@@ -13,5 +13,5 @@ Set tolerance=0.0001
 Set algorithm=newton
 Set maxiterations=100
 Set number=1
-Set hour=0
+Set hour=18
 Solve

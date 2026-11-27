@@ -1,6 +1,6 @@
 """
 Secao 4: trecho trifasico do JMLT310 — extracao do mini-alimentador, fluxo
-de potencia, curva horaria e metodo da reatancia aparente em 5 variantes
+de potencia, curva horaria e metodo da reatancia aparente em 6 variantes
 (com/sem carga, com/sem compensacao de sequencia zero K0, e compensacao
 com correcao do offset de resistencia de falta).
 """
@@ -15,7 +15,6 @@ from tcc2026.extracao import extrator_trecho as et
 from tcc2026.nucleo import (dss_core, falta_injecao as fi, geometria_eletrica as ge,
                              graficos, grafo_alimentador as ga, latex_utils, metricas,
                              varredura_falta_rele as vf)
-from tcc2026.nucleo import mapa_geografico as mg
 from tcc2026.reatancia import metodo_reatancia as mr
 from tcc2026.takagi import metodo_takagi as mt
 
@@ -23,11 +22,17 @@ RF_PADRAO_OHM = 0.01
 FATORES_CARREGAMENTO = [0, 1, 2, 4, 6, 8, 10]
 
 RUBRICA_METODOS = {
-    "original_sem_carga": "Sem compensação, sem cargas",
-    "original_com_carga": "Sem compensação, com cargas",
-    "compensado_sem_carga": "Compensação K0, sem cargas",
-    "compensado_com_carga": "Compensação K0, com cargas",
-    "compensado_corrigido_sem_carga": "Compensação K0 + correção exata do offset, sem cargas",
+    # Siglas RS/RC/RCC conforme a Lista de Siglas (ja introduzidas no
+    # paragrafo de abertura do Capitulo 4 e de novo antes da Tabela 4,
+    # tab:resultados_trifasico) -- usadas aqui so para caber nas figuras
+    # (legenda do grafico de dispersao e eixo do boxplot), evitando rotulos
+    # longos demais que se sobrepoem.
+    "original_sem_carga": "RS, sem cargas",
+    "original_com_carga": "RS, com cargas",
+    "compensado_sem_carga": "RC, sem cargas",
+    "compensado_com_carga": "RC, com cargas",
+    "compensado_corrigido_sem_carga": "RCC, sem cargas",
+    "compensado_corrigido_com_carga": "RCC, com cargas",
 }
 
 
@@ -156,10 +161,9 @@ def executar_varredura_reatancia_5_variantes(caminho_master: Path, rf_ohm: float
                 linhas.append({"barra": barra, "metodo": f"compensado_{cenario}",
                                 "distancia_real_km": distancias[barra], "distancia_estimada_km": d_compensado})
 
-                if cenario == "sem_carga":
-                    d_corrigido = mr.distancia_reatancia_corrigida_exata(va, ia_comp, z1_geo, z0_geo)
-                    linhas.append({"barra": barra, "metodo": "compensado_corrigido_sem_carga",
-                                    "distancia_real_km": distancias[barra], "distancia_estimada_km": d_corrigido})
+                d_corrigido = mr.distancia_reatancia_corrigida_exata(va, ia_comp, z1_geo, z0_geo)
+                linhas.append({"barra": barra, "metodo": f"compensado_corrigido_{cenario}",
+                                "distancia_real_km": distancias[barra], "distancia_estimada_km": d_corrigido})
             fi.remover_falta(dss)
     fi.religar_todas_as_cargas(dss)
 
@@ -210,9 +214,9 @@ def gerar_metricas_e_graficos(resultado_varredura: dict, pasta_saida: Path) -> p
             "desvio_padrao_km": "Desvio Padrão (km)",
         }),
         pasta_saida / "reatancia_metricas.txt",
-        legenda="Erros das 5 variantes do método da reatância no trecho trifásico",
+        legenda="Erros das 6 variantes do método da reatância no trecho trifásico",
         rotulo="reatancia_3f_metricas",
-        contexto="Secao 4 - metricas de erro das 5 variantes do metodo da reatancia no trecho trifasico.",
+        contexto="Secao 4 - metricas de erro das 6 variantes do metodo da reatancia no trecho trifasico.",
         decimais=4, alinhamento="lcccccccc",
     )
 
@@ -228,7 +232,7 @@ def gerar_metricas_e_graficos(resultado_varredura: dict, pasta_saida: Path) -> p
     sns.despine(ax=eixo)
     graficos.salvar_figura(
         fig, pasta_saida / "reatancia_real_vs_estimado.png",
-        "Distância real x estimada no trecho trifásico, para as 5 variantes do método da reatância."
+        "Distância real x estimada no trecho trifásico, para as 6 variantes do método da reatância."
     )
 
     fig, eixo = plt.subplots(figsize=(9, 4.5))
@@ -240,7 +244,7 @@ def gerar_metricas_e_graficos(resultado_varredura: dict, pasta_saida: Path) -> p
     sns.despine(ax=eixo)
     graficos.salvar_figura(
         fig, pasta_saida / "reatancia_boxplot.png",
-        "Distribuição do erro (estimado − real) das 5 variantes do método da reatância, lado a lado."
+        "Distribuição do erro (estimado − real) das 6 variantes do método da reatância, lado a lado."
     )
     return tabela_metricas
 
@@ -399,18 +403,16 @@ def plotar_mapas_trecho(grafo_completo, barras_sub: set, pasta_saida: Path) -> N
         "Trecho trifásico (vermelho) destacado na topologia completa do alimentador (layout esquemático)."
     )
 
-    coordenadas = mg.carregar_coordenadas()
-    mg.plotar_mapa_geografico(
-        grafo_completo, coordenadas, pasta_saida / "trecho_destacado_geografico.png",
-        "Mapa geográfico do alimentador JMLT310, com o trecho trifásico extraído destacado em vermelho.",
-        barras_destaque=barras_sub,
-    )
+    # Mapa geografico combinado (monofasico + trifasico + origem) gerado uma
+    # unica vez em tcc2026.topologia.visao_geral.mapa_geral -- nao repetido
+    # aqui para nao publicar tres figuras quase identicas no capitulo de
+    # resultados.
 
 
 def executar_estudo_trifasico(pasta_saida: Path) -> dict:
     """
     Executa a secao 4 completa: extracao do trecho trifasico, fluxo de
-    potencia, curva horaria, varredura das 5 variantes do metodo da
+    potencia, curva horaria, varredura das 6 variantes do metodo da
     reatancia, metricas e graficos.
 
     Entradas:

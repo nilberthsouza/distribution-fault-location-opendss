@@ -4,5 +4,5 @@
   "curva_perdas.png": "Curva horária de perdas ativas totais do alimentador (kW), 24 h.",
   "curva_tensao_media.png": "Curva horária da tensão média nas barras do alimentador (pu), 24 h.",
   "histograma_transformadores.png": "Histograma da quantidade de transformadores por potência nominal (kVA).",
-  "mapa_alimentador.png": "Mapa geográfico do alimentador JMLT310 reduzido (origem em azul)."
+  "mapa_alimentador.png": "Mapa geográfico do alimentador JMLT310 reduzido, com a barra de origem e os trechos monofásico e trifásico extraídos destacados."
 }

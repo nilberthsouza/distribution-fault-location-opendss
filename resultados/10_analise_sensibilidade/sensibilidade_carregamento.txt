@@ -8,8 +8,8 @@
     \toprule
     \textbf{Método} & \textbf{S_carga (km MAE / unidade load\_scale)} & \textbf{R² do ajuste} \\
     \midrule
-    Takagi compensado & 0{,}01709 & 0{,}9963 \\
-    Reatância compensada e corrigida & 0{,}01448 & 0{,}9966 \\
+    Takagi compensado & 0{,}01708 & 0{,}9970 \\
+    Reatância compensada e corrigida & 0{,}01449 & 0{,}9980 \\
     \bottomrule
   \end{tabular}
 \end{table}

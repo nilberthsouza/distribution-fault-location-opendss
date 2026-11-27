@@ -188,23 +188,43 @@ def analise_topologia(pasta_saida: Path) -> dict:
 
 def mapa_geral(pasta_saida: Path) -> Path:
     """
-    Gera o mapa geografico do alimentador completo (sem nenhum trecho
-    destacado), a partir das coordenadas de barras do alimentador
-    (buscoords.csv).
+    Gera o mapa geografico do alimentador completo, com a barra de origem e
+    os dois trechos extraidos (monofasico e trifasico, Secoes 3 e 4) ja
+    destacados em cores diferentes numa unica figura -- evita publicar tres
+    imagens quase identicas (mapa geral + cada trecho isolado) no capitulo
+    de resultados.
 
     Entradas:
         pasta_saida: pasta onde salvar "mapa_alimentador.png".
     Saida:
         Path da figura gerada.
     """
+    # import local (nao no topo do modulo) para evitar import circular:
+    # estudo_monofasico/estudo_trifasico tambem importam tcc2026.topologia?
+    # nao importam, mas mantemos o import aqui para deixar explicito que
+    # mapa_geral so precisa da LOGICA DE SELECAO de cada trecho, no mesmo
+    # grafo ja compilado, sem rodar o resto daquelas secoes (fluxo de
+    # potencia, extracao de subalimentador etc.).
     dss = dss_core.compilar_alimentador()
     grafo_completo = ga.construir_grafo_eletrico(dss)
     origem = ga.obter_barra_origem(dss)
     grafo = ga.componente_conexa_da_origem(grafo_completo, origem)
     coordenadas = mg.carregar_coordenadas()
-    return mg.plotar_mapa_geografico(
+
+    barra_raiz_1f = ga.selecionar_trecho_monofasico_mais_diverso(grafo, origem)
+    barras_1f = ga.barras_trecho_monofasico(grafo, barra_raiz_1f)
+
+    barra_raiz_3f = ga.selecionar_trecho_trifasico_pequeno(grafo, origem)
+    barras_3f = ga.subarvore_a_partir_de(grafo, origem, barra_raiz_3f)
+
+    return mg.plotar_mapa_geografico_multi(
         grafo, coordenadas, pasta_saida / "mapa_alimentador.png",
-        "Mapa geográfico do alimentador JMLT310 reduzido (origem em azul).",
+        "Mapa geográfico do alimentador JMLT310 reduzido, com a barra de origem e os "
+        "trechos monofásico e trifásico extraídos destacados.",
+        destaques=[
+            (barras_1f, "#c05621", "Trecho monofásico"),
+            (barras_3f, "#c53030", "Trecho trifásico"),
+        ],
         barra_origem=origem,
     )
 

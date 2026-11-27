@@ -104,8 +104,12 @@ def executar_efeito_rf_monofasico(pasta_saida: Path) -> dict:
     tabela.to_csv(pasta_saida / "efeito_rf_monofasico.csv", index=False)
 
     graficos.aplicar_estilo_padrao()
+    # Omite da figura a barra de linecode outlier (ver estudo_monofasico.
+    # BARRAS_OUTLIER_LINECODE); a tabela/CSV salva acima mantem todas as 10
+    # barras.
+    tabela_plot = tabela[~tabela["barra"].isin(estudo_monofasico.BARRAS_OUTLIER_LINECODE)]
     fig, eixo = plt.subplots(figsize=(7, 5))
-    sns.lineplot(data=tabela, x="distancia_real_km", y="erro_km", hue="rf_ohm",
+    sns.lineplot(data=tabela_plot, x="distancia_real_km", y="erro_km", hue="rf_ohm",
                  marker="o", ax=eixo, palette="flare")
     eixo.axhline(0, color="gray", linewidth=1, linestyle="--")
     eixo.set_xlabel("Distância real (km)")

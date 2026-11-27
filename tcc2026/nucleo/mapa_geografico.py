@@ -80,7 +80,9 @@ def carregar_coordenadas(pasta_alimentador: Path = PASTA_ALIMENTADOR_REDUZIDO) -
 
 def plotar_mapa_geografico(grafo, coordenadas: dict, caminho_arquivo: Path, descricao: str,
                             barras_destaque: set | None = None,
-                            barra_origem: str | None = None) -> Path:
+                            barra_origem: str | None = None,
+                            cor_destaque: str = "#c53030",
+                            rotulo_destaque: str = "Trecho em destaque") -> Path:
     """
     Desenha o circuito (linhas MT + ligacoes de transformador) sobre o
     plano longitude/latitude, com as barras de um subconjunto opcional
@@ -95,6 +97,8 @@ def plotar_mapa_geografico(grafo, coordenadas: dict, caminho_arquivo: Path, desc
             trecho extraido); barras sem coordenada disponivel sao ignoradas.
         barra_origem: barra de origem do alimentador, desenhada com marcador
             proprio, se informada e tiver coordenada disponivel.
+        cor_destaque: cor (hex) das barras/linhas do subconjunto destacado.
+        rotulo_destaque: rotulo da legenda do subconjunto destacado.
     Saida:
         o proprio caminho_arquivo, apos salvar.
     """
@@ -105,8 +109,8 @@ def plotar_mapa_geografico(grafo, coordenadas: dict, caminho_arquivo: Path, desc
     for b1, b2 in grafo.edges():
         if b1 in coordenadas and b2 in coordenadas:
             (x1, y1), (x2, y2) = coordenadas[b1], coordenadas[b2]
-            cor = "#c53030" if (b1 in barras_destaque and b2 in barras_destaque) else "#cbd5e0"
-            zorder = 3 if cor == "#c53030" else 1
+            cor = cor_destaque if (b1 in barras_destaque and b2 in barras_destaque) else "#cbd5e0"
+            zorder = 3 if cor == cor_destaque else 1
             eixo.plot([x1, x2], [y1, y2], color=cor, linewidth=1.0, zorder=zorder)
 
     xs_fundo = [coordenadas[b][0] for b in grafo.nodes() if b in coordenadas and b not in barras_destaque]
@@ -116,13 +120,72 @@ def plotar_mapa_geografico(grafo, coordenadas: dict, caminho_arquivo: Path, desc
     if barras_destaque:
         xs_dest = [coordenadas[b][0] for b in barras_destaque if b in coordenadas]
         ys_dest = [coordenadas[b][1] for b in barras_destaque if b in coordenadas]
-        eixo.scatter(xs_dest, ys_dest, s=22, color="#c53030", zorder=4, label="Trecho em destaque")
+        eixo.scatter(xs_dest, ys_dest, s=22, color=cor_destaque, zorder=4, label=rotulo_destaque)
 
     coordenada_origem = _coordenada_com_fallback(barra_origem, coordenadas, grafo)
     if coordenada_origem is not None:
         x0, y0 = coordenada_origem
         eixo.scatter([x0], [y0], s=160, color="#2b6cb0", marker="s",
                      zorder=5, edgecolors="white", linewidths=1.2,
+                     label="Barra de origem")
+
+    eixo.legend(loc="best", fontsize=8, framealpha=0.9)
+    eixo.set_xlabel("Longitude")
+    eixo.set_ylabel("Latitude")
+    eixo.set_aspect("equal", adjustable="datalim")
+    fig.tight_layout()
+    return graficos.salvar_figura(fig, caminho_arquivo, descricao)
+
+
+def plotar_mapa_geografico_multi(grafo, coordenadas: dict, caminho_arquivo: Path, descricao: str,
+                                  destaques: list[tuple] | None = None,
+                                  barra_origem: str | None = None) -> Path:
+    """
+    Variante de plotar_mapa_geografico que aceita varios subconjuntos de
+    destaque simultaneos (ex.: varios trechos extraidos), cada um com sua
+    propria cor e rotulo de legenda, numa unica figura.
+
+    Entradas:
+        grafo, coordenadas, caminho_arquivo, descricao: ver plotar_mapa_geografico.
+        destaques: lista de tuplas (barras, cor, rotulo), desenhadas na
+            ordem dada; barras sem coordenada disponivel sao ignoradas.
+        barra_origem: barra de origem do alimentador, desenhada com marcador
+            proprio, se informada e tiver coordenada disponivel.
+    Saida:
+        o proprio caminho_arquivo, apos salvar.
+    """
+    destaques = destaques or []
+    graficos.aplicar_estilo_padrao()
+    fig, eixo = plt.subplots(figsize=(8, 8))
+
+    todas_destaque = set()
+    for barras, _cor, _rotulo in destaques:
+        todas_destaque |= barras
+
+    for b1, b2 in grafo.edges():
+        if b1 in coordenadas and b2 in coordenadas:
+            cor_aresta, zorder = "#cbd5e0", 1
+            for barras, cor, _rotulo in destaques:
+                if b1 in barras and b2 in barras:
+                    cor_aresta, zorder = cor, 3
+                    break
+            (x1, y1), (x2, y2) = coordenadas[b1], coordenadas[b2]
+            eixo.plot([x1, x2], [y1, y2], color=cor_aresta, linewidth=1.0, zorder=zorder)
+
+    xs_fundo = [coordenadas[b][0] for b in grafo.nodes() if b in coordenadas and b not in todas_destaque]
+    ys_fundo = [coordenadas[b][1] for b in grafo.nodes() if b in coordenadas and b not in todas_destaque]
+    eixo.scatter(xs_fundo, ys_fundo, s=6, color="#a0aec0", zorder=2, label="Demais barras")
+
+    for indice, (barras, cor, rotulo) in enumerate(destaques):
+        xs_dest = [coordenadas[b][0] for b in barras if b in coordenadas]
+        ys_dest = [coordenadas[b][1] for b in barras if b in coordenadas]
+        eixo.scatter(xs_dest, ys_dest, s=22, color=cor, zorder=4 + indice, label=rotulo)
+
+    coordenada_origem = _coordenada_com_fallback(barra_origem, coordenadas, grafo)
+    if coordenada_origem is not None:
+        x0, y0 = coordenada_origem
+        eixo.scatter([x0], [y0], s=160, color="#2b6cb0", marker="s",
+                     zorder=10, edgecolors="white", linewidths=1.2,
                      label="Barra de origem")
 
     eixo.legend(loc="best", fontsize=8, framealpha=0.9)

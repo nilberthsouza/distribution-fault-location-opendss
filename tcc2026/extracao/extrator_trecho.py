@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import py_dss_interface
 
-from tcc2026.configuracao import NUMERO_DU_PADRAO, PASTA_ALIMENTADOR_REDUZIDO
+from tcc2026.configuracao import HORA_OPERACAO_PADRAO, NUMERO_DU_PADRAO, PASTA_ALIMENTADOR_REDUZIDO
 from tcc2026.nucleo import geometria_eletrica as ge
 from tcc2026.nucleo import grafo_alimentador as ga
 
@@ -371,7 +371,7 @@ def extrair_subalimentador(dss: py_dss_interface.DSS, barra_raiz: str, barras_su
         "Set algorithm=newton",
         "Set maxiterations=100",
         "Set number=1",
-        "Set hour=0",
+        f"Set hour={HORA_OPERACAO_PADRAO}",
         "Solve",
     ]
     caminho_master = pasta_saida / f"Master_{nome_circuito}.dss"
