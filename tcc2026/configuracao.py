@@ -11,7 +11,7 @@ RAIZ_PROJETO = Path(__file__).resolve().parent.parent
 
 PASTA_ALIMENTADOR_REDUZIDO = Path(os.environ.get(
     "TCC2026_PASTA_ALIMENTADOR",
-    r"C:\Users\nilbe\Documents\DISCIPLINAS\TCC2026\TCC2\JMLT310_reduzido\rede_reduzida",
+    Path.home() / "Documents/DISCIPLINAS/TCC2026/TCC2/JMLT310_reduzido/rede_reduzida",
 ))
 
 NUMERO_DU_PADRAO = 1

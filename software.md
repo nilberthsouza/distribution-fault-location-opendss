@@ -158,7 +158,7 @@ Rf de 0,01 a 100 Ω — fecha a comparação da Seção 6 que só usava Rf=0,01 
 
 A investigação de geração distribuída (ver `plano_implementacao.md`) roda
 sobre scripts **fora deste repositório Git**, em
-`C:\Users\nilbe\Documents\DISCIPLINAS\TCC2026\TCC2\JMLT310_reduzido_com_GD\`
+`%USERPROFILE%\Documents\DISCIPLINAS\TCC2026\TCC2\JMLT310_reduzido_com_GD\`
 e pastas irmãs (`JMLT310_completo_com_GD`, `JMLT306`, `JMLT309`), e em
 scripts ad-hoc de sessões de trabalho avulsas (não versionados).
 Reaproveita as funções deste pacote (`dss_core`, `grafo_alimentador`,

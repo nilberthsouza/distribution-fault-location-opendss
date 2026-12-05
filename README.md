@@ -11,6 +11,19 @@ eliminada e cargas BT concentradas no secundário de cada transformador — ver
 `JMLT310_reduzido/LEIA-ME.txt` na pasta de dados original), o que permite
 simulações e testes rápidos sem lidar com milhares de barras de baixa tensão.
 
+## Resultados em resumo
+
+Falta monofásica-terra franca (Rf = 0,01 Ω) nas 300 barras de média tensão, com a geometria de linha de referência descrita abaixo.
+
+| Método | Erro médio absoluto | RMSE | Erro máximo |
+|---|---|---|---|
+| Reatância compensada e corrigida | 19 m | 24 m | 65 m |
+| Takagi compensado | 33 m | 39 m | 91 m |
+
+**Limitação:** os métodos estimam a distância, e em rede ramificada há vários pontos compatíveis. Na votação entre ramos, a taxa de acerto da folha foi de 18% (reatância) e 13% (Takagi). O erro de distância também cresce com o carregamento.
+
+![Topologia do alimentador](resultados/01_visao_geral/mapa_alimentador.png)
+
 ## Estrutura do projeto
 
 ```
@@ -68,7 +81,7 @@ definindo entradas, saídas e unidades.
 Por padrão, o caminho do alimentador reduzido aponta para:
 
 ```
-C:\Users\nilbe\Documents\DISCIPLINAS\TCC2026\TCC2\JMLT310_reduzido\rede_reduzida
+%USERPROFILE%\Documents\DISCIPLINAS\TCC2026\TCC2\JMLT310_reduzido\rede_reduzida
 ```
 
 Para usar outra pasta, defina a variável de ambiente antes de rodar:
