@@ -352,17 +352,14 @@ def gerar_metricas_e_graficos_carregamento(tabela_carregamento: pd.DataFrame, pa
     eixo.set_ylabel("MAE (km)")
     eixo.set_xticks(sorted(tabela_metricas["fator_carregamento"].unique()))
     eixo.legend(title="")
+    graficos.formatar_eixo_decimal(eixo, casas=4)
     sns.despine(ax=eixo)
     graficos.salvar_figura(
         fig, pasta_saida / "carregamento_mae.png",
         "MAE do método de Takagi e da reatância compensada e corrigida, em função do fator de carregamento."
     )
-    sub_reatancia = tabela_carregamento[tabela_carregamento["metodo"] == "Reatância compensada e corrigida"]
-    graficos.plotar_estimado_e_erro_por_carregamento(
-        sub_reatancia, pasta_saida, "carregamento_3f_reatancia", "Reatância compensada e corrigida (trecho trifásico)")
-    sub_takagi = tabela_carregamento[tabela_carregamento["metodo"] == "Takagi compensado"]
-    graficos.plotar_estimado_e_erro_por_carregamento(
-        sub_takagi, pasta_saida, "carregamento_3f_takagi", "Takagi compensado (trecho trifásico)")
+    graficos.plotar_erro_combinado_por_carregamento(
+        tabela_carregamento, pasta_saida, "carregamento_3f_erro_combinado.png")
     return tabela_metricas
 
 

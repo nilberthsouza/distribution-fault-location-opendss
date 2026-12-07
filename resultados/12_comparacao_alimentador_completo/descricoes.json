@@ -1,0 +1,4 @@
+{
+  "dispersao_combinada_alimentador_completo.png": "Distância real vs. estimada pelos dois métodos, nas 300 barras MT do alimentador completo.",
+  "carregamento_erro_combinado_alimentador_completo.png": "Erro (estimado − real) vs. distância real, por fator de carregamento, Takagi compensado e reatância compensada e corrigida lado a lado (trecho trifásico)."
+}

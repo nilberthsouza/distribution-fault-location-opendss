@@ -253,6 +253,10 @@ def gerar_metricas_e_graficos_carregamento(tabela_carregamento: pd.DataFrame, pa
     eixo.set_xlabel("Fator de carregamento (x carga nominal)")
     eixo.set_ylabel("MAE (km)")
     eixo.set_xticks(sorted(tabela_metricas["fator_carregamento"].unique()))
+    media_mae = tabela_metricas["mae_km"].mean()
+    eixo.set_ylim(media_mae - 0.0006, media_mae + 0.0006)
+    eixo.set_yticks([media_mae - 0.0004, media_mae - 0.0002, media_mae, media_mae + 0.0002, media_mae + 0.0004])
+    graficos.formatar_eixo_decimal(eixo, casas=4)
     sns.despine(ax=eixo)
     graficos.salvar_figura(
         fig, pasta_saida / "carregamento_mae.png",

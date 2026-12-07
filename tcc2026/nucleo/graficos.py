@@ -8,6 +8,28 @@ from pathlib import Path
 
 import matplotlib.pyplot as plt
 import seaborn as sns
+from matplotlib.ticker import FuncFormatter
+
+
+def formatar_eixo_decimal(eixo, casas: int = 4, qual: str = "y") -> None:
+    """
+    Formata os rotulos de um eixo com numero fixo de casas decimais e
+    virgula como separador decimal (convencao pt-BR), padronizando com o
+    restante do texto (que sempre reporta MAE/erro com o mesmo numero de
+    casas).
+
+    Entradas:
+        eixo: Axes do matplotlib a formatar.
+        casas: numero de casas decimais.
+        qual: "y" ou "x", eixo a formatar.
+    Saida:
+        nenhuma (altera o formatter do eixo in-place).
+    """
+    formatador = FuncFormatter(lambda valor, _: f"{valor:.{casas}f}".replace(".", ","))
+    if qual == "y":
+        eixo.yaxis.set_major_formatter(formatador)
+    else:
+        eixo.xaxis.set_major_formatter(formatador)
 
 
 def aplicar_estilo_padrao() -> None:
@@ -107,6 +129,50 @@ def plotar_estimado_e_erro_por_carregamento(tabela, pasta_saida: Path, prefixo: 
     salvar_figura(
         fig, pasta_saida / f"{prefixo}_erro_vs_real_carregamento.png",
         f"{descricao_metodo} -- erro (estimado − real) vs. distância real, por fator de carregamento."
+    )
+
+
+def plotar_erro_combinado_por_carregamento(tabela, pasta_saida: Path, nome_arquivo: str,
+                                            coluna_metodo: str = "metodo") -> None:
+    """
+    Gera uma unica figura com dois paineis lado a lado (um por metodo),
+    mostrando o erro (estimado - real) x distancia real por fator de
+    carregamento (escala viridis), para comparar dois metodos sem repetir
+    quatro figuras separadas.
+
+    Entradas:
+        tabela: DataFrame longo com colunas "fator_carregamento",
+            coluna_metodo (exatamente dois valores distintos),
+            "distancia_real_km", "distancia_estimada_km".
+        pasta_saida: pasta de resultados onde salvar a figura.
+        nome_arquivo: nome do arquivo .png a salvar em pasta_saida.
+        coluna_metodo: nome da coluna que distingue os dois metodos.
+    Saida:
+        nenhuma (salva o .png em pasta_saida).
+    """
+    aplicar_estilo_padrao()
+    metodos = sorted(tabela[coluna_metodo].unique())
+    fatores = sorted(tabela["fator_carregamento"].unique())
+    paleta = sns.color_palette("viridis", n_colors=len(fatores))
+
+    fig, eixos = plt.subplots(1, len(metodos), figsize=(6.5 * len(metodos), 5), sharey=True)
+    for eixo, metodo in zip(eixos, metodos):
+        sub_metodo = tabela[tabela[coluna_metodo] == metodo]
+        for cor, fator in zip(paleta, fatores):
+            sub = sub_metodo[sub_metodo["fator_carregamento"] == fator].sort_values("distancia_real_km")
+            erro = sub["distancia_estimada_km"] - sub["distancia_real_km"]
+            eixo.plot(sub["distancia_real_km"], erro, marker="o", color=cor,
+                      label=f"{fator:g}", linewidth=1.2, markersize=4)
+        eixo.axhline(0, color="black", linestyle="--", linewidth=1)
+        eixo.set_title(metodo)
+        eixo.set_xlabel("Distância real da falta (km)")
+        sns.despine(ax=eixo)
+    eixos[0].set_ylabel("Erro (km)")
+    eixos[-1].legend(fontsize=7, ncol=2, title="Fator de carregamento")
+    salvar_figura(
+        fig, pasta_saida / nome_arquivo,
+        "Erro (estimado − real) vs. distância real, por fator de carregamento, "
+        "Takagi compensado e reatância compensada e corrigida lado a lado (trecho trifásico)."
     )
 
 
