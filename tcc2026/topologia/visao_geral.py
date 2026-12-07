@@ -222,7 +222,7 @@ def mapa_geral(pasta_saida: Path) -> Path:
         "Mapa geográfico do alimentador JMLT310 reduzido, com a barra de origem e os "
         "trechos monofásico e trifásico extraídos destacados.",
         destaques=[
-            (barras_1f, "#c05621", "Trecho monofásico"),
+            (barras_1f, "#2f855a", "Trecho monofásico"),
             (barras_3f, "#c53030", "Trecho trifásico"),
         ],
         barra_origem=origem,
