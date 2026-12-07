@@ -250,6 +250,25 @@ def resumo_potencia_e_perdas(dss: py_dss_interface.DSS) -> dict:
     }
 
 
+def potencia_ativa_por_fase_fonte_kw(dss: py_dss_interface.DSS) -> tuple[float, float, float]:
+    """
+    Potencia ativa entregue pela fonte (Vsource.source) em cada fase A/B/C,
+    no ponto de operacao atual do solver.
+
+    Entradas:
+        dss: instancia do motor OpenDSS ja resolvida (fluxo convergido).
+    Saida:
+        tupla (p_fase_a_kw, p_fase_b_kw, p_fase_c_kw), valores positivos
+        (potencia entregue ao circuito).
+    """
+    dss.circuit.set_active_element("Vsource.source")
+    potencias = dss.cktelement.powers
+    # terminal 1 (lado do circuito): 3 condutores, pares (P, Q) por fase;
+    # sinal negativo na convencao do OpenDSS (fonte "absorve" potencia
+    # negativa = entrega positiva ao circuito).
+    return (-potencias[0], -potencias[2], -potencias[4])
+
+
 def simular_dia_horario(dss: py_dss_interface.DSS, horas: int = 24) -> pd.DataFrame:
     """
     Simula o alimentador hora a hora (modo daily, passo de 1h) e coleta as
@@ -262,6 +281,7 @@ def simular_dia_horario(dss: py_dss_interface.DSS, horas: int = 24) -> pd.DataFr
     Saida:
         pandas.DataFrame com uma linha por hora e colunas:
             hora (0..horas-1), p_ativa_kw, p_reativa_kvar,
+            p_fase_a_kw, p_fase_b_kw, p_fase_c_kw,
             perdas_ativa_kw, perdas_reativa_kvar,
             tensao_min_pu, tensao_media_pu, tensao_max_pu
     """
@@ -284,13 +304,18 @@ def simular_dia_horario(dss: py_dss_interface.DSS, horas: int = 24) -> pd.DataFr
             dss.text("set algorithm=newton")
         if dss.solution.converged:
             resumo = resumo_potencia_e_perdas(dss)
+            p_a, p_b, p_c = potencia_ativa_por_fase_fonte_kw(dss)
         else:
             resumo = {k: float("nan") for k in (
                 "p_ativa_kw", "p_reativa_kvar", "perdas_ativa_kw",
                 "perdas_reativa_kvar", "perdas_percentual",
                 "tensao_min_pu", "tensao_media_pu", "tensao_max_pu")}
+            p_a, p_b, p_c = float("nan"), float("nan"), float("nan")
         resumo["hora"] = hora
+        resumo["p_fase_a_kw"], resumo["p_fase_b_kw"], resumo["p_fase_c_kw"] = p_a, p_b, p_c
         linhas.append(resumo)
-    colunas = ["hora", "p_ativa_kw", "p_reativa_kvar", "perdas_ativa_kw",
-               "perdas_reativa_kvar", "tensao_min_pu", "tensao_media_pu", "tensao_max_pu"]
+    colunas = ["hora", "p_ativa_kw", "p_reativa_kvar",
+               "p_fase_a_kw", "p_fase_b_kw", "p_fase_c_kw",
+               "perdas_ativa_kw", "perdas_reativa_kvar",
+               "tensao_min_pu", "tensao_media_pu", "tensao_max_pu"]
     return pd.DataFrame(linhas)[colunas]

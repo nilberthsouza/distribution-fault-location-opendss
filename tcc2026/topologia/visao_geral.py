@@ -53,9 +53,27 @@ def curvas_diarias(pasta_saida: Path) -> pd.DataFrame:
     curva.to_csv(pasta_saida / "curva_horaria.csv", index=False)
 
     graficos.aplicar_estilo_padrao()
+
+    fig, eixo = plt.subplots(figsize=(7, 4))
+    cores_fase = {"Fase A": "#2b6cb0", "Fase B": "#c53030", "Fase C": "#2f855a"}
+    for coluna, rotulo in (("p_fase_a_kw", "Fase A"), ("p_fase_b_kw", "Fase B"),
+                           ("p_fase_c_kw", "Fase C")):
+        sns.lineplot(data=curva, x="hora", y=coluna, marker="o", ax=eixo,
+                     color=cores_fase[rotulo], label=rotulo)
+    sns.lineplot(data=curva, x="hora", y="p_ativa_kw", ax=eixo, color="#4a5568",
+                 linestyle="--", label="Total")
+    eixo.set_xlabel("Hora")
+    eixo.set_ylabel("Potência ativa (kW)")
+    eixo.set_title("")
+    eixo.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=4, frameon=False)
+    sns.despine(ax=eixo)
+    fig.tight_layout()
+    graficos.salvar_figura(
+        fig, pasta_saida / "curva_potencia_ativa.png",
+        "Curva horária de potência ativa entregue pela fonte, por fase e total (kW)."
+    )
+
     especificacoes = [
-        ("p_ativa_kw", "Potência ativa (kW)", "curva_potencia_ativa.png",
-         "Curva horária de potência ativa total entregue pela fonte (kW), 24 h."),
         ("p_reativa_kvar", "Potência reativa (kvar)", "curva_potencia_reativa.png",
          "Curva horária de potência reativa total entregue pela fonte (kvar), 24 h."),
         ("perdas_ativa_kw", "Perdas ativas (kW)", "curva_perdas.png",
